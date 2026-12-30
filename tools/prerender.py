@@ -48,6 +48,12 @@ def media_url(path):
     return MEDIA + path if path else None
 
 
+def safe_icon(v):
+    """Tákn úr gagnagrunni: aðeins i<tölur>, annars sjálfgefið i19 (í takt við js/site.js)."""
+    v = str(v or "")
+    return v if re.fullmatch(r"i\d+", v, re.ASCII) else "i19"
+
+
 def safe_link(u):
     """Hvítlisti fyrir slóðir úr gagnagrunni — speglar safeLink() í js/site.js."""
     s = (u or "").strip()
@@ -71,7 +77,7 @@ def render_services(rows):
         body = (
             f'<div class="svc__num">{esc(s["num"])}</div>'
             f'<div class="svc__body">'
-            f'<span class="ic svc__ic vh-svg" data-vh="assets/icons/{esc(s.get("icon") or "i19")}.svg"></span>'
+            f'<span class="ic svc__ic vh-svg" data-vh="assets/icons/{safe_icon(s.get("icon"))}.svg"></span>'
             f'<div class="svc__t">{esc(s["title_" + LANG])}</div>'
             f'<p class="svc__d">{esc(s["desc_" + LANG])}</p>'
             + (f'<div class="svc__more">Nánar →</div>' if link else "")

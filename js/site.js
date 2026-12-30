@@ -57,6 +57,9 @@
   }
 
   // ----- birting lista (er endurkeyrt við tungumálaskipti) -----
+  // Tákn úr gagnagrunni: aðeins i<tölur>, annars sjálfgefið i19.
+  const safeIcon = (v) => (/^i\d+$/.test(String(v || "")) ? v : "i19");
+
   function renderLists() {
     const L = lang;
 
@@ -65,7 +68,7 @@
       const body = `
         <div class="svc__num">${esc(s.num)}</div>
         <div class="svc__body">
-          <span class="ic svc__ic vh-svg" data-vh="assets/icons/${esc(s.icon || "i19")}.svg"></span>
+          <span class="ic svc__ic vh-svg" data-vh="assets/icons/${safeIcon(s.icon)}.svg"></span>
           <div class="svc__t">${esc(s["title_" + L])}</div>
           <p class="svc__d">${esc(s["desc_" + L])}</p>
           ${link ? `<div class="svc__more">${L === "en" ? "Learn more" : "Nánar"} →</div>` : ""}
