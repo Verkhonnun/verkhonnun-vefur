@@ -31,6 +31,15 @@
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
   // Einstök tákn (i14..i34 innihalda afrit — þetta eru einu einstöku táknin)
+  // Upphal: aðeins JPEG/PNG/WebP, hámark 10 MB (sömu mörk og á bucketinum "media").
+  const IMG_TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+  const IMG_MAX = 10 * 1024 * 1024;
+  function imageError(file) {
+    if (!IMG_TYPES[file.type]) return "Aðeins JPEG, PNG eða WebP myndir eru leyfðar.";
+    if (file.size > IMG_MAX) return "Myndin er of stór (hámark 10 MB).";
+    return null;
+  }
+
   const icons = ["i14", "i15", "i17", "i18", "i19", "i20", "i21", "i22", "i23", "i24", "i25"];
 
   // ---------------------------------------------------------
@@ -352,7 +361,7 @@
       <div class="imgrow">
         ${thumb}
         <div>
-          <input type="file" accept="image/*" data-img style="display:none">
+          <input type="file" accept="image/jpeg,image/png,image/webp" data-img style="display:none">
           <button class="btn btn--ghost btn--sm" data-act="upload">Hlaða upp mynd</button>
           ${r.image_path ? `<button class="btn btn--danger btn--sm" data-act="rmimg">Fjarlægja</button>` : ""}
           <p class="hint" style="margin-top:8px;">JPG/PNG/WebP. Geymt í Supabase Storage.</p>
@@ -367,7 +376,7 @@
       <div class="imgrow">
         ${thumb2}
         <div>
-          <input type="file" accept="image/*" data-img2 style="display:none">
+          <input type="file" accept="image/jpeg,image/png,image/webp" data-img2 style="display:none">
           <button class="btn btn--ghost btn--sm" data-act="upload2">Hlaða upp hover-mynd</button>
           ${r.hover_image_path ? `<button class="btn btn--danger btn--sm" data-act="rmimg2">Fjarlægja</button>` : ""}
           <p class="hint" style="margin-top:8px;">Valfrjáls — birtist þegar bendill fer yfir spjaldið.</p>
@@ -436,8 +445,10 @@
       if (fileInput) fileInput.addEventListener("change", async () => {
         const file = fileInput.files[0];
         if (!file) return;
+        const imgErr = imageError(file);
+        if (imgErr) { fileInput.value = ""; return alert(imgErr); }
         setState("", "Hleð upp mynd…");
-        const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+        const ext = IMG_TYPES[file.type];
         const path = `${cfg.table}/${id}-${Date.now()}.${ext}`;
         const up = await sb.storage.from(window.VH_SUPABASE.bucket).upload(path, file, { upsert: true, contentType: file.type || undefined });
         if (up.error) {
@@ -464,8 +475,10 @@
         fileInput2.addEventListener("change", async () => {
           const file = fileInput2.files[0];
           if (!file) return;
+          const imgErr = imageError(file);
+          if (imgErr) { fileInput2.value = ""; return alert(imgErr); }
           setState("", "Hleð upp mynd…");
-          const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+          const ext = IMG_TYPES[file.type];
           const path = `${cfg.table}/${id}-hover-${Date.now()}.${ext}`;
           const up = await sb.storage.from(window.VH_SUPABASE.bucket).upload(path, file, { upsert: true, contentType: file.type || undefined });
           if (up.error) {

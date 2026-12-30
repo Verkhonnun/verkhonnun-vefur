@@ -28,8 +28,9 @@ site/
 
 ## 1. Stilla Google-innskráningu (gera þetta EINU SINNI)
 
-Stjórnborðið notar Google-innskráningu og hleypir aðeins inn netföngum á `@verkhonnun.is`.
-Til að það virki þarf að tengja Google við Supabase:
+Stjórnborðið notar Google-innskráningu. Aðgangur ræðst af **hvítlista í töflunni `admins`**
+(athugað með `public.is_admin()`), ekki af léninu einu saman. Til að það virki þarf að tengja
+Google við Supabase:
 
 ### a) Búa til Google OAuth client
 1. Farðu á <https://console.cloud.google.com/> → veldu/búðu til verkefni.
@@ -56,10 +57,11 @@ Supabase Dashboard → **Authentication → URL Configuration**:
   http://localhost:5500/admin.html      (fyrir prófanir á tölvunni)
   ```
 
-> Lénstakmörkunin `@verkhonnun.is` er tryggð á tveimur stöðum: í `admin.js`
-> (vísar notanda frá við innskráningu) og í gagnagrunninum sjálfum með RLS-reglu
-> (`public.is_admin()`), svo enginn kemst í gögnin án rétts netfangs — jafnvel þótt
-> hann komist fram hjá viðmótinu.
+> Aðgangsstýringin er tryggð á tveimur stöðum: í `admin.js` (vísar notanda frá við innskráningu)
+> og í gagnagrunninum sjálfum með RLS-reglum sem kalla á `public.is_admin()`. Hún leyfir aðeins
+> netföng sem eru skráð í töflunni `admins` (flipinn „Aðgangur“ í stjórnborðinu), svo enginn
+> kemst í gögnin án þess að vera á hvítlistanum — jafnvel þótt hann komist fram hjá viðmótinu.
+> Að eiga `@verkhonnun.is` netfang dugar því ekki eitt og sér.
 
 ---
 
@@ -104,7 +106,7 @@ Hlaðið innihaldi `site/` upp í `public_html` með FTP. Sami hlutur: uppfæri�
 
 ## 4. Daglegt: breyta efni
 
-1. Opnaðu `…/admin.html`, skráðu þig inn með @verkhonnun.is Google-reikningi.
+1. Opnaðu `…/admin.html`, skráðu þig inn með Google-reikningi sem er á hvítlistanum (`admins`).
 2. Flipar:
    - **Texti** — allir fastir textar (haus, hero, fyrirsagnir, fótur) á IS og EN.
    - **Þjónusta / Gildi / Leiðarljós / Verkefni / Teymi** — bæta við, breyta, eyða,
@@ -127,8 +129,9 @@ Hlaðið innihaldi `site/` upp í `public_html` með FTP. Sami hlutur: uppfæri�
 | `submissions`  | Fyrirspurnir úr formi                                |
 | Storage bucket | `media` (opinber lestur, admin hleður upp)           |
 
-**RLS (öryggi):** allir mega *lesa* efni og *senda inn* fyrirspurn. Aðeins innskráð
-netföng á `@verkhonnun.is` mega skrifa efni, hlaða upp myndum eða lesa fyrirspurnir.
+**RLS (öryggi):** allir mega *lesa* efni og *senda inn* fyrirspurn. Aðeins netföng á hvítlistanum
+(`admins`, `public.is_admin()`) mega skrifa efni, hlaða upp myndum eða lesa fyrirspurnir.
+Storage bucket `media` leyfir aðeins JPEG, PNG og WebP, að hámarki 10 MB.
 
 Opinberi lykillinn í `js/config.js` er ætlaður fyrir framendann og er óhætt að birta —
 hann veitir engan aðgang umfram RLS-reglurnar.
